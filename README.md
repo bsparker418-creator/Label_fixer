@@ -44,7 +44,7 @@ see what changed before you print, and **Print** is pinned in its own
 pane on the right so it's always fully visible no matter how tall the
 preview gets:
 
-<img src="examples/gui_app_rotate.png" width="720" alt="GUI showing the file switcher, side-by-side original/fixed preview, the rotate-left/rotate-right buttons, and the Print pane on the right">
+<img src="examples/gui_app_label_area.png" width="720" alt="GUI showing the file switcher, side-by-side original/fixed preview, the rotate and label-area buttons, and the Print pane on the right">
 
 Try it yourself:
 ```
