@@ -48,7 +48,7 @@ import core
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pdf", nargs="?", help="Path to the shipping label PDF")
-    ap.add_argument("--page", type=int, default=0, help="Page index to print (default 0)")
+    ap.add_argument("--page", type=int, default=None, help="Page index to print, from 0 (default: the page with the label)")
     ap.add_argument("--all-pages", action="store_true", help="Process every page in the PDF")
     ap.add_argument("--printer", default=None, help="Windows printer name (default: system default printer)")
     ap.add_argument("--copies", type=int, default=1)
@@ -75,7 +75,10 @@ def main() -> None:
         ap.error("pdf is required unless --list-printers is given")
 
     doc = fitz.open(args.pdf)
-    pages = range(len(doc)) if args.all_pages else [args.page]
+    if args.all_pages:
+        pages = range(len(doc))
+    else:
+        pages = [core.find_label_page(doc) if args.page is None else args.page]
 
     # Correct (crop + rotate) the requested pages first, vector-only.
     for i in pages:

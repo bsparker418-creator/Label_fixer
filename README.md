@@ -13,6 +13,12 @@ Two ways to use it:
 
 Both share the same extraction/printing logic in `core.py`.
 
+**How the label is found:** the app looks for a 4x6-shaped picture, then a
+4x6-shaped frame, and opens the first page that has one (so instructions
+and return slips are left out). If it finds neither, it only trims the
+white margins and says so; use **Select manually...** to drag a box
+around the label. Whatever is selected is scaled to fit 4x6.
+
 ## Example
 
 Carrier PDFs (USPS/UPS/FedEx/PirateShip/Shopify, etc.) commonly hand you
@@ -72,7 +78,9 @@ or double-click **LabelFixer.bat**.
 3. The **Preview** card shows **Original (as received)** next to
    **Fixed (what will print)** for whichever file is selected. If the
    rotation guessed wrong, nudge it 90° at a time with the **↶ / ↷**
-   rotate buttons and both previews update.
+   rotate buttons and both previews update. If the wrong area was picked,
+   click **Select manually...**, drag a box around the label and click
+   **Use this area**. **Back to auto** undoes it.
 4. The **Print** pane on the right holds the **Printer** and **Copies**
    controls. Check **Print all pages in this file** for a multi-page
    PDF, or **Print every loaded file** to batch through everything
@@ -106,6 +114,9 @@ uv run python label_print.py batch.pdf --all-pages --printer "Rongta RP245"
 uv run python label_print.py label.pdf --save-pdf corrected.pdf --no-print
 ```
 
+Without `--page`, the CLI prints the first page where it detects a label.
+Manual area selection is GUI-only.
+
 Override rotation with `--rotate cw | ccw | 180 | none` if auto-detect
 guesses wrong (some carriers lay labels out differently).
 
@@ -129,12 +140,13 @@ anywhere and double-click it.
 
 ## How it avoids the fuzzy-barcode problem
 
-1. The PDF is cropped to just the label's ink (auto-detected bounding
-   box) and rotated upright — done in **vector** space with PyMuPDF, not
+1. The PDF is cropped to just the label (detected or hand-selected, with
+   white space trimmed) and rotated upright — done in **vector** space with PyMuPDF, not
    by rasterizing and rotating a bitmap.
 2. The app asks Windows for the printer's actual native DPI
    (`GetDeviceCaps`) instead of guessing.
-3. It rasterizes the vector label **once**, directly at that DPI, then
+3. It rasterizes the label **once**, directly at that DPI and sized to
+   fit 4x6, then
    converts to pure black/white (no dithering) so barcode bar edges stay
    sharp.
 4. The bitmap is blitted to the printer 1:1 — no further scaling, which
@@ -146,6 +158,7 @@ anywhere and double-click it.
 ```
 uv run ruff check .     # lint
 uv run ty check .       # type check
+uv run pytest           # tests
 ```
 Note: `ty` will flag `win32print`/`win32ui` as unresolved when run on
 non-Windows machines — that's expected, they're Windows-only modules
